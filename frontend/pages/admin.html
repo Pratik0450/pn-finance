@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Dashboard – PN Finance</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --primary:#0f3460;--primary-light:#1a56db;--accent:#e94560;--gold:#f59e0b;
+      --green:#10b981;--bg:#f0f4f8;--card:#ffffff;--text:#1e293b;--muted:#64748b;
+      --border:#e2e8f0;--sidebar:#0a1628;--font:'DM Sans',sans-serif;
+      --display:'Playfair Display',serif;
+    }
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:var(--font);background:var(--bg);color:var(--text);display:flex;min-height:100vh;}
+    /* SIDEBAR */
+    .sidebar{width:260px;background:var(--sidebar);padding:0;flex-shrink:0;display:flex;flex-direction:column;position:fixed;height:100vh;overflow-y:auto;z-index:100;}
+    .sb-header{padding:28px 24px;border-bottom:1px solid rgba(255,255,255,0.07);}
+    .sb-logo{display:flex;align-items:center;gap:12px;}
+    .sb-logo-icon{width:38px;height:38px;background:linear-gradient(135deg,#e94560,#f59e0b);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;color:white;font-weight:700;}
+    .sb-logo-name{font-family:var(--display);font-size:18px;font-weight:700;color:white;}
+    .sb-logo-tag{font-size:9px;color:rgba(255,255,255,0.4);letter-spacing:2px;text-transform:uppercase;}
+    .sb-badge{margin-top:16px;background:rgba(233,69,96,0.15);border:1px solid rgba(233,69,96,0.25);color:#e94560;padding:4px 10px;border-radius:100px;font-size:11px;font-weight:600;display:inline-block;}
+    .sb-nav{padding:16px 0;flex:1;}
+    .sb-section{padding:8px 24px 4px;font-size:10px;font-weight:700;color:rgba(255,255,255,0.25);text-transform:uppercase;letter-spacing:1.5px;}
+    .sb-item{display:flex;align-items:center;gap:12px;padding:12px 24px;color:rgba(255,255,255,0.55);font-size:14px;font-weight:500;cursor:pointer;transition:all 0.2s;border-left:3px solid transparent;text-decoration:none;}
+    .sb-item:hover,.sb-item.active{background:rgba(255,255,255,0.06);color:white;border-left-color:var(--accent);}
+    .sb-item.active{color:white;}
+    .sb-icon{width:20px;text-align:center;font-size:16px;}
+    .sb-footer{padding:20px 24px;border-top:1px solid rgba(255,255,255,0.07);}
+    .sb-admin{display:flex;align-items:center;gap:10px;}
+    .sb-avatar{width:36px;height:36px;background:var(--primary-light);border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:14px;}
+    .sb-admin-name{color:rgba(255,255,255,0.85);font-size:14px;font-weight:500;}
+    .sb-admin-role{color:rgba(255,255,255,0.35);font-size:12px;}
+    .sb-logout{margin-left:auto;background:none;border:none;color:rgba(255,255,255,0.4);cursor:pointer;font-size:18px;transition:color 0.2s;}
+    .sb-logout:hover{color:var(--accent);}
+    /* MAIN */
+    .main{flex:1;margin-left:260px;min-height:100vh;}
+    .topbar{background:white;padding:0 32px;height:64px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;}
+    .topbar-left h1{font-family:var(--display);font-size:22px;color:var(--primary);}
+    .topbar-left p{font-size:13px;color:var(--muted);}
+    .topbar-right{display:flex;align-items:center;gap:16px;}
+    .tb-btn{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:8px 14px;font-size:13px;cursor:pointer;font-family:var(--font);color:var(--text);display:flex;align-items:center;gap:6px;transition:all 0.2s;}
+    .tb-btn:hover{border-color:var(--primary-light);color:var(--primary-light);}
+    .notif-dot{width:8px;height:8px;background:var(--accent);border-radius:50%;margin-left:4px;}
+    .content{padding:28px 32px;}
+    /* PAGES */
+    .page{display:none;}
+    .page.active{display:block;}
+    /* STATS ROW */
+    .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-bottom:28px;}
+    .stat-card{background:white;border-radius:14px;padding:24px;border:1px solid var(--border);position:relative;overflow:hidden;transition:all 0.3s;}
+    .stat-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,0.08);}
+    .stat-card::before{content:'';position:absolute;top:0;right:0;width:80px;height:80px;border-radius:50%;transform:translate(30%,-30%);opacity:0.1;}
+    .stat-card.blue::before{background:var(--primary-light);}
+    .stat-card.green::before{background:var(--green);}
+    .stat-card.gold::before{background:var(--gold);}
+    .stat-card.red::before{background:var(--accent);}
+    .stat-icon{font-size:28px;margin-bottom:12px;}
+    .stat-num{font-family:var(--display);font-size:32px;font-weight:700;color:var(--text);display:block;}
+    .stat-label{font-size:13px;color:var(--muted);margin-top:4px;}
+    .stat-change{font-size:12px;margin-top:8px;font-weight:600;}
+    .stat-change.up{color:var(--green);}
+    .stat-change.down{color:var(--accent);}
+    /* CHARTS */
+    .charts-row{display:grid;grid-template-columns:1.4fr 1fr;gap:20px;margin-bottom:28px;}
+    .chart-card{background:white;border-radius:14px;padding:24px;border:1px solid var(--border);}
+    .chart-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;}
+    .chart-title{font-family:var(--display);font-size:17px;font-weight:700;color:var(--primary);}
+    .chart-sub{font-size:12px;color:var(--muted);margin-top:2px;}
+    .chart-badge{background:rgba(16,185,129,0.1);color:var(--green);padding:4px 10px;border-radius:100px;font-size:12px;font-weight:600;}
+    /* TABLES */
+    .table-card{background:white;border-radius:14px;border:1px solid var(--border);overflow:hidden;margin-bottom:28px;}
+    .table-header{padding:20px 24px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);}
+    .table-title{font-family:var(--display);font-size:17px;font-weight:700;color:var(--primary);}
+    table{width:100%;border-collapse:collapse;}
+    th{padding:12px 20px;text-align:left;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;background:var(--bg);border-bottom:1px solid var(--border);}
+    td{padding:14px 20px;font-size:14px;border-bottom:1px solid rgba(226,232,240,0.5);}
+    tr:last-child td{border:none;}
+    tr:hover td{background:rgba(248,250,253,0.8);}
+    .badge{display:inline-block;padding:3px 10px;border-radius:100px;font-size:11px;font-weight:700;}
+    .badge-green{background:rgba(16,185,129,0.1);color:var(--green);}
+    .badge-red{background:rgba(233,69,96,0.1);color:var(--accent);}
+    .badge-gold{background:rgba(245,158,11,0.1);color:var(--gold);}
+    .badge-blue{background:rgba(26,86,219,0.1);color:var(--primary-light);}
+    .action-btn{padding:6px 14px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--font);border:none;transition:all 0.2s;}
+    .btn-approve{background:rgba(16,185,129,0.1);color:var(--green);}
+    .btn-approve:hover{background:var(--green);color:white;}
+    .btn-reject{background:rgba(233,69,96,0.1);color:var(--accent);margin-left:6px;}
+    .btn-reject:hover{background:var(--accent);color:white;}
+    .btn-view{background:rgba(26,86,219,0.1);color:var(--primary-light);}
+    .btn-view:hover{background:var(--primary-light);color:white;}
+    /* SEARCH BAR */
+    .search-bar{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:8px 14px;}
+    .search-bar input{border:none;background:transparent;outline:none;font-size:14px;color:var(--text);font-family:var(--font);width:200px;}
+    /* CREDIT SCORE */
+    .credit-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:28px;}
+    .credit-card{background:white;border-radius:14px;padding:24px;border:1px solid var(--border);}
+    .cust-info{display:flex;align-items:center;gap:14px;margin-bottom:20px;}
+    .cust-avatar{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:white;flex-shrink:0;}
+    .cust-name{font-weight:600;font-size:15px;color:var(--text);}
+    .cust-id{font-size:12px;color:var(--muted);}
+    .score-ring{text-align:center;margin:16px 0;}
+    .score-val{font-family:var(--display);font-size:40px;font-weight:700;}
+    .score-label{font-size:12px;color:var(--muted);margin-top:4px;}
+    .score-bar-track{height:8px;background:var(--border);border-radius:100px;margin:12px 0;}
+    .score-bar-fill{height:100%;border-radius:100px;transition:width 1s ease;}
+    .score-factors{display:flex;flex-direction:column;gap:8px;}
+    .sf-item{display:flex;justify-content:space-between;align-items:center;font-size:13px;}
+    .sf-label{color:var(--muted);}
+    .sf-val{font-weight:600;color:var(--text);}
+    /* EMI ADMIN */
+    .emi-admin-calc{background:white;border-radius:14px;padding:32px;border:1px solid var(--border);}
+    .emi-admin-calc h3{font-family:var(--display);font-size:20px;margin-bottom:24px;color:var(--primary);}
+    .emi-form{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:24px;}
+    .emi-form-group label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px;}
+    .emi-form-group input{width:100%;padding:12px 16px;border:1.5px solid var(--border);border-radius:10px;font-size:15px;font-family:var(--font);outline:none;transition:border-color 0.2s;}
+    .emi-form-group input:focus{border-color:var(--primary-light);}
+    .calc-btn-admin{padding:12px 32px;background:linear-gradient(135deg,#0f3460,#1a56db);color:white;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;font-family:var(--font);}
+    .emi-results-admin{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:24px;}
+    .er-item{background:var(--bg);border-radius:12px;padding:20px;text-align:center;border:1px solid var(--border);}
+    .er-num{font-family:var(--display);font-size:24px;font-weight:700;color:var(--primary);}
+    .er-label{font-size:12px;color:var(--muted);margin-top:4px;}
+    /* FILTER ROW */
+    .filter-row{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;}
+    .filter-btn{padding:7px 16px;border-radius:8px;border:1px solid var(--border);background:white;color:var(--muted);font-size:13px;font-weight:500;cursor:pointer;font-family:var(--font);transition:all 0.2s;}
+    .filter-btn.active,.filter-btn:hover{background:var(--primary);color:white;border-color:var(--primary);}
+    /* TOAST */
+    .toast-admin{position:fixed;bottom:24px;right:24px;background:var(--primary);color:white;padding:14px 22px;border-radius:12px;font-size:14px;font-weight:500;z-index:3000;transform:translateY(80px);opacity:0;transition:all 0.3s;box-shadow:0 8px 24px rgba(0,0,0,0.2);}
+    .toast-admin.show{transform:translateY(0);opacity:1;}
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-header">
+    <div class="sb-logo">
+      <div class="sb-logo-icon">₹</div>
+      <div>
+        <div class="sb-logo-name">PN Finance</div>
+        <div class="sb-logo-tag">NBFC Admin</div>
+      </div>
+    </div>
+    <div class="sb-badge">🛡️ Admin Panel</div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-section">Overview</div>
+    <a class="sb-item active" onclick="showPage('dashboard')">
+      <span class="sb-icon">📊</span> Dashboard
+    </a>
+    <div class="sb-section">Loan Management</div>
+    <a class="sb-item" onclick="showPage('loans')">
+      <span class="sb-icon">📋</span> Loan Applications
+    </a>
+    <a class="sb-item" onclick="showPage('approved')">
+      <span class="sb-icon">✅</span> Approved Loans
+    </a>
+    <a class="sb-item" onclick="showPage('rejected')">
+      <span class="sb-icon">❌</span> Rejected Loans
+    </a>
+    <div class="sb-section">Analytics</div>
+    <a class="sb-item" onclick="showPage('credit')">
+      <span class="sb-icon">📈</span> Credit Score Analysis
+    </a>
+    <a class="sb-item" onclick="showPage('emi')">
+      <span class="sb-icon">🧮</span> EMI Calculator
+    </a>
+    <div class="sb-section">More</div>
+    <a class="sb-item" onclick="showPage('customers')">
+      <span class="sb-icon">👥</span> Customers
+    </a>
+    <a class="sb-item" onclick="showPage('deposits')">
+      <span class="sb-icon">💰</span> Deposits & FDs
+    </a>
+  </nav>
+  <div class="sb-footer">
+    <div class="sb-admin">
+      <div class="sb-avatar">A</div>
+      <div>
+        <div class="sb-admin-name">Admin</div>
+        <div class="sb-admin-role">Super Administrator</div>
+      </div>
+      <button class="sb-logout" onclick="logout()" title="Logout">⏻</button>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <h1 id="pageTitle">Dashboard Overview</h1>
+      <p id="pageDate"></p>
+    </div>
+    <div class="topbar-right">
+      <button class="tb-btn">🔔 Alerts <span class="notif-dot"></span></button>
+      <button class="tb-btn">⚙️ Settings</button>
+      <button class="tb-btn" onclick="logout()">← Logout</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- DASHBOARD PAGE -->
+    <div class="page active" id="page-dashboard">
+      <div class="stats-row">
+        <div class="stat-card blue">
+          <div class="stat-icon">📋</div>
+          <span class="stat-num">1,247</span>
+          <div class="stat-label">Total Applications</div>
+          <div class="stat-change up">↑ 12.5% this month</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-icon">✅</div>
+          <span class="stat-num">943</span>
+          <div class="stat-label">Approved Loans</div>
+          <div class="stat-change up">↑ 8.3% this month</div>
+        </div>
+        <div class="stat-card gold">
+          <div class="stat-icon">💰</div>
+          <span class="stat-num">₹284Cr</span>
+          <div class="stat-label">Total Disbursed</div>
+          <div class="stat-change up">↑ 21.2% this month</div>
+        </div>
+        <div class="stat-card red">
+          <div class="stat-icon">⚠️</div>
+          <span class="stat-num">89</span>
+          <div class="stat-label">Pending Review</div>
+          <div class="stat-change down">↑ 5 new today</div>
+        </div>
+      </div>
+      <div class="charts-row">
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">Monthly Loan Disbursement</div>
+              <div class="chart-sub">Last 12 months performance</div>
+            </div>
+            <span class="chart-badge">↑ 21.2%</span>
+          </div>
+          <canvas id="barChart" height="260"></canvas>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">Loan Portfolio Mix</div>
+              <div class="chart-sub">By loan type</div>
+            </div>
+          </div>
+          <canvas id="pieChart" height="260"></canvas>
+        </div>
+      </div>
+      <div class="charts-row">
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">Credit Score Distribution</div>
+              <div class="chart-sub">Active customer segments</div>
+            </div>
+          </div>
+          <canvas id="creditBar" height="200"></canvas>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">Collection Efficiency</div>
+              <div class="chart-sub">EMI collection vs target</div>
+            </div>
+          </div>
+          <canvas id="lineChart" height="200"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOAN APPLICATIONS -->
+    <div class="page" id="page-loans">
+      <div class="filter-row">
+        <button class="filter-btn active" onclick="filterLoans('all',this)">All (89)</button>
+        <button class="filter-btn" onclick="filterLoans('personal',this)">Personal Loan</button>
+        <button class="filter-btn" onclick="filterLoans('home',this)">Home Loan</button>
+        <button class="filter-btn" onclick="filterLoans('business',this)">Business Loan</button>
+        <button class="filter-btn" onclick="filterLoans('gold',this)">Gold Loan</button>
+      </div>
+      <div class="table-card">
+        <div class="table-header">
+          <div class="table-title">Pending Loan Applications</div>
+          <div class="search-bar">
+            <span>🔍</span>
+            <input type="text" placeholder="Search by name, ID...">
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>App ID</th><th>Customer</th><th>Loan Type</th><th>Amount</th><th>CIBIL</th><th>Income</th><th>Status</th><th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="loanTable">
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- APPROVED -->
+    <div class="page" id="page-approved">
+      <div class="table-card">
+        <div class="table-header"><div class="table-title">Approved Loans</div></div>
+        <table>
+          <thead><tr><th>Loan ID</th><th>Customer</th><th>Type</th><th>Amount</th><th>EMI</th><th>Start Date</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>LN-2024-001</td><td>Rajesh Kumar</td><td>Personal</td><td>₹3,50,000</td><td>₹7,842</td><td>Jan 2024</td><td><span class="badge badge-green">Active</span></td></tr>
+            <tr><td>LN-2024-002</td><td>Priya Sharma</td><td>Home</td><td>₹45,00,000</td><td>₹38,250</td><td>Feb 2024</td><td><span class="badge badge-green">Active</span></td></tr>
+            <tr><td>LN-2024-003</td><td>Amit Patel</td><td>Business</td><td>₹12,00,000</td><td>₹22,100</td><td>Mar 2024</td><td><span class="badge badge-green">Active</span></td></tr>
+            <tr><td>LN-2023-198</td><td>Sunita Joshi</td><td>Personal</td><td>₹1,50,000</td><td>₹4,250</td><td>Nov 2023</td><td><span class="badge badge-blue">Closed</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- REJECTED -->
+    <div class="page" id="page-rejected">
+      <div class="table-card">
+        <div class="table-header"><div class="table-title">Rejected Applications</div></div>
+        <table>
+          <thead><tr><th>App ID</th><th>Customer</th><th>Type</th><th>Amount</th><th>CIBIL</th><th>Reason</th><th>Date</th></tr></thead>
+          <tbody>
+            <tr><td>APP-0089</td><td>Vikram Singh</td><td>Personal</td><td>₹8,00,000</td><td><span class="badge badge-red">540</span></td><td>Low CIBIL Score</td><td>Mar 14, 2024</td></tr>
+            <tr><td>APP-0076</td><td>Meena Gupta</td><td>Business</td><td>₹25,00,000</td><td><span class="badge badge-gold">650</span></td><td>Insufficient Income</td><td>Mar 10, 2024</td></tr>
+            <tr><td>APP-0065</td><td>Suresh Rao</td><td>Home</td><td>₹60,00,000</td><td><span class="badge badge-red">520</span></td><td>Negative CIBIL History</td><td>Mar 5, 2024</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- CREDIT SCORE ANALYSIS -->
+    <div class="page" id="page-credit">
+      <div class="credit-grid" id="creditCards"></div>
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Credit Score Trends — Top Customers</div>
+            <div class="chart-sub">6-month score movement</div>
+          </div>
+        </div>
+        <canvas id="creditTrend" height="200"></canvas>
+      </div>
+    </div>
+
+    <!-- EMI CALCULATOR -->
+    <div class="page" id="page-emi">
+      <div class="emi-admin-calc">
+        <h3>🧮 Loan EMI Calculator</h3>
+        <div class="emi-form">
+          <div class="emi-form-group">
+            <label>Loan Amount (₹)</label>
+            <input type="number" id="adminLoanAmt" value="500000" placeholder="Enter amount">
+          </div>
+          <div class="emi-form-group">
+            <label>Interest Rate (% p.a.)</label>
+            <input type="number" id="adminRate" value="12" step="0.1" placeholder="Enter rate">
+          </div>
+          <div class="emi-form-group">
+            <label>Tenure (Months)</label>
+            <input type="number" id="adminTenure" value="60" placeholder="Enter months">
+          </div>
+        </div>
+        <button class="calc-btn-admin" onclick="calcAdminEMI()">Calculate EMI</button>
+        <div class="emi-results-admin" id="adminEmiResults">
+          <div class="er-item"><div class="er-num" id="a_emi">₹11,122</div><div class="er-label">Monthly EMI</div></div>
+          <div class="er-item"><div class="er-num" id="a_int">₹1,67,340</div><div class="er-label">Total Interest</div></div>
+          <div class="er-item"><div class="er-num" id="a_total">₹6,67,340</div><div class="er-label">Total Payment</div></div>
+          <div class="er-item"><div class="er-num" id="a_pct">33.5%</div><div class="er-label">Interest %</div></div>
+        </div>
+        <div style="margin-top:28px;">
+          <canvas id="adminEmiPie" height="200"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- CUSTOMERS -->
+    <div class="page" id="page-customers">
+      <div class="table-card">
+        <div class="table-header"><div class="table-title">All Customers</div></div>
+        <table>
+          <thead><tr><th>ID</th><th>Name</th><th>Mobile</th><th>PAN</th><th>CIBIL</th><th>Active Loans</th><th>Joined</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr><td>CUST-001</td><td>Rajesh Kumar</td><td>98XXXXXXXX</td><td>ABCDE1234F</td><td><span class="badge badge-green">780</span></td><td>1</td><td>Jan 2024</td><td><button class="action-btn btn-view">View</button></td></tr>
+            <tr><td>CUST-002</td><td>Priya Sharma</td><td>97XXXXXXXX</td><td>PQRST5678G</td><td><span class="badge badge-green">810</span></td><td>1</td><td>Feb 2024</td><td><button class="action-btn btn-view">View</button></td></tr>
+            <tr><td>CUST-003</td><td>Amit Patel</td><td>96XXXXXXXX</td><td>MNOPQ9012H</td><td><span class="badge badge-gold">710</span></td><td>2</td><td>Mar 2024</td><td><button class="action-btn btn-view">View</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- DEPOSITS & FDs -->
+    <div class="page" id="page-deposits">
+      <div class="stats-row">
+        <div class="stat-card blue"><div class="stat-icon">🏦</div><span class="stat-num">₹42Cr</span><div class="stat-label">Total FD Book</div><div class="stat-change up">↑ 15% YoY</div></div>
+        <div class="stat-card green"><div class="stat-icon">👥</div><span class="stat-num">3,842</span><div class="stat-label">FD Accounts</div><div class="stat-change up">↑ 230 new</div></div>
+        <div class="stat-card gold"><div class="stat-icon">📅</div><span class="stat-num">₹1.2Cr</span><div class="stat-label">Maturing This Month</div><div class="stat-change down">18 accounts</div></div>
+        <div class="stat-card red"><div class="stat-icon">💳</div><span class="stat-num">₹18Cr</span><div class="stat-label">Savings Deposits</div><div class="stat-change up">↑ 8%</div></div>
+      </div>
+      <div class="table-card">
+        <div class="table-header"><div class="table-title">Recent FD Accounts</div></div>
+        <table>
+          <thead><tr><th>FD ID</th><th>Customer</th><th>Amount</th><th>Rate</th><th>Tenure</th><th>Maturity Date</th><th>Maturity Amount</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>FD-2024-001</td><td>Lalita Devi</td><td>₹2,00,000</td><td>8.5%</td><td>3 yrs</td><td>Mar 2027</td><td>₹2,54,400</td><td><span class="badge badge-green">Active</span></td></tr>
+            <tr><td>FD-2024-002</td><td>Mohan Lal</td><td>₹5,00,000</td><td>8.0%</td><td>2 yrs</td><td>Mar 2026</td><td>₹5,83,200</td><td><span class="badge badge-green">Active</span></td></tr>
+            <tr><td>FD-2024-003</td><td>Radha Singh</td><td>₹1,00,000</td><td>8.5%</td><td>1 yr</td><td>Apr 2025</td><td>₹1,08,500</td><td><span class="badge badge-gold">Maturing</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- end content -->
+</main>
+
+<div class="toast-admin" id="toastAdmin"></div>
+
+<script>
+// DATA
+const loanData = [
+  {id:'APP-0089',name:'Ramesh Kumar',type:'Personal',amount:'₹3,50,000',cibil:'740',income:'₹65,000/mo',status:'Pending'},
+  {id:'APP-0090',name:'Kavita Nair',type:'Home',amount:'₹42,00,000',cibil:'795',income:'₹1,20,000/mo',status:'Pending'},
+  {id:'APP-0091',name:'Deepak Mehta',type:'Business',amount:'₹15,00,000',cibil:'720',income:'₹2,50,000/mo',status:'Pending'},
+  {id:'APP-0092',name:'Anita Yadav',type:'Gold',amount:'₹80,000',cibil:'N/A',income:'₹30,000/mo',status:'Pending'},
+  {id:'APP-0093',name:'Vijay Patel',type:'Personal',amount:'₹1,50,000',cibil:'680',income:'₹45,000/mo',status:'Pending'},
+  {id:'APP-0094',name:'Sonal Shah',type:'Vehicle',amount:'₹6,50,000',cibil:'758',income:'₹85,000/mo',status:'Pending'},
+];
+const creditCustomers = [
+  {name:'Rajesh Kumar',id:'CUST-001',score:780,color:'#10b981',factors:{payment:'Excellent',utilization:'23%',history:'8 yrs',inquiries:'1'}},
+  {name:'Priya Sharma',id:'CUST-002',score:810,color:'#1a56db',factors:{payment:'Excellent',utilization:'15%',history:'10 yrs',inquiries:'0'}},
+  {name:'Amit Patel',id:'CUST-003',score:710,color:'#f59e0b',factors:{payment:'Good',utilization:'38%',history:'5 yrs',inquiries:'3'}},
+];
+
+function showPage(p) {
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(x=>x.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  event.currentTarget.classList.add('active');
+  const titles={dashboard:'Dashboard Overview',loans:'Loan Applications',approved:'Approved Loans',rejected:'Rejected Applications',credit:'Credit Score Analysis',emi:'EMI Calculator',customers:'Customer Management',deposits:'Deposits & Fixed Deposits'};
+  document.getElementById('pageTitle').textContent=titles[p]||p;
+  if(p==='credit') renderCreditCards();
+  if(p==='emi') setTimeout(()=>renderAdminEmiChart(),200);
+}
+
+function renderLoanTable(data) {
+  const tb = document.getElementById('loanTable');
+  tb.innerHTML = data.map(r => `
+    <tr>
+      <td><strong>${r.id}</strong></td><td>${r.name}</td><td>${r.type}</td>
+      <td><strong>${r.amount}</strong></td>
+      <td><span class="badge ${parseInt(r.cibil)>=750?'badge-green':parseInt(r.cibil)>=700?'badge-gold':'badge-red'}">${r.cibil}</span></td>
+      <td>${r.income}</td>
+      <td><span class="badge badge-gold">${r.status}</span></td>
+      <td>
+        <button class="action-btn btn-approve" onclick="approveLoan('${r.id}',this)">Approve</button>
+        <button class="action-btn btn-reject" onclick="rejectLoan('${r.id}',this)">Reject</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function filterLoans(type,btn) {
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const filtered = type==='all' ? loanData : loanData.filter(l=>l.type.toLowerCase()===type);
+  renderLoanTable(filtered);
+}
+
+function approveLoan(id,btn) {
+  const row = btn.closest('tr');
+  row.querySelector('.badge-gold').className='badge badge-green';
+  row.querySelector('.badge-green').textContent='Approved';
+  btn.parentElement.innerHTML='<span class="badge badge-green">Approved ✓</span>';
+  toast('✅ Loan '+id+' approved successfully!');
+}
+function rejectLoan(id,btn) {
+  const row = btn.closest('tr');
+  btn.parentElement.innerHTML='<span class="badge badge-red">Rejected ✗</span>';
+  toast('❌ Loan '+id+' rejected.');
+}
+
+function renderCreditCards() {
+  document.getElementById('creditCards').innerHTML = creditCustomers.map(c=>`
+    <div class="credit-card">
+      <div class="cust-info">
+        <div class="cust-avatar" style="background:${c.color}">${c.name[0]}</div>
+        <div><div class="cust-name">${c.name}</div><div class="cust-id">${c.id}</div></div>
+      </div>
+      <div class="score-ring">
+        <div class="score-val" style="color:${c.color}">${c.score}</div>
+        <div class="score-label">CIBIL Score</div>
+      </div>
+      <div class="score-bar-track"><div class="score-bar-fill" style="width:${(c.score/900)*100}%;background:${c.color}"></div></div>
+      <div class="score-factors">
+        <div class="sf-item"><span class="sf-label">Payment History</span><span class="sf-val">${c.factors.payment}</span></div>
+        <div class="sf-item"><span class="sf-label">Credit Utilization</span><span class="sf-val">${c.factors.utilization}</span></div>
+        <div class="sf-item"><span class="sf-label">Credit History</span><span class="sf-val">${c.factors.history}</span></div>
+        <div class="sf-item"><span class="sf-label">Recent Inquiries</span><span class="sf-val">${c.factors.inquiries}</span></div>
+      </div>
+    </div>
+  `).join('');
+  renderCreditTrend();
+}
+
+function calcAdminEMI() {
+  const P=parseFloat(document.getElementById('adminLoanAmt').value)||500000;
+  const r=parseFloat(document.getElementById('adminRate').value)/1200||0.01;
+  const n=parseFloat(document.getElementById('adminTenure').value)||60;
+  const emi=P*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1);
+  const total=emi*n,interest=total-P;
+  const f=v=>'₹'+Math.round(v).toLocaleString('en-IN');
+  document.getElementById('a_emi').textContent=f(emi);
+  document.getElementById('a_int').textContent=f(interest);
+  document.getElementById('a_total').textContent=f(total);
+  document.getElementById('a_pct').textContent=((interest/total)*100).toFixed(1)+'%';
+  renderAdminEmiChart(P,interest);
+}
+
+function renderAdminEmiChart(P=500000,I=167340) {
+  const ctx=document.getElementById('adminEmiPie').getContext('2d');
+  if(window._adminPie) window._adminPie.destroy();
+  window._adminPie=new Chart(ctx,{type:'doughnut',data:{labels:['Principal','Interest'],datasets:[{data:[P,I],backgroundColor:['#1a56db','#f59e0b'],borderWidth:0}]},options:{responsive:true,plugins:{legend:{position:'bottom'}}}});
+}
+
+function initCharts() {
+  // BAR
+  new Chart(document.getElementById('barChart'),{type:'bar',data:{labels:['Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar'],datasets:[{label:'Disbursed (₹ Cr)',data:[18,22,19,25,28,24,30,26,32,29,35,38],backgroundColor:'rgba(26,86,219,0.8)',borderRadius:6}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{grid:{color:'rgba(0,0,0,0.04)'},ticks:{callback:v=>'₹'+v+'Cr'}}}}});
+  // PIE
+  new Chart(document.getElementById('pieChart'),{type:'doughnut',data:{labels:['Personal','Home','Business','Gold','Vehicle'],datasets:[{data:[35,30,20,8,7],backgroundColor:['#1a56db','#10b981','#f59e0b','#e94560','#8b5cf6'],borderWidth:2,borderColor:'white'}]},options:{responsive:true,plugins:{legend:{position:'bottom'}}}});
+  // CREDIT BAR
+  new Chart(document.getElementById('creditBar'),{type:'bar',data:{labels:['300-499','500-599','600-699','700-749','750-799','800+'],datasets:[{label:'Customers',data:[45,120,280,450,320,180],backgroundColor:['#e94560','#f59e0b','#f59e0b','#10b981','#1a56db','#0f3460'],borderRadius:6}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{grid:{color:'rgba(0,0,0,0.04)'}}}}});
+  // LINE
+  new Chart(document.getElementById('lineChart'),{type:'line',data:{labels:['Oct','Nov','Dec','Jan','Feb','Mar'],datasets:[{label:'Collected',data:[94,96,93,97,95,98],borderColor:'#10b981',backgroundColor:'rgba(16,185,129,0.1)',fill:true,tension:0.4},{label:'Target',data:[95,95,95,95,95,95],borderColor:'rgba(233,69,96,0.5)',borderDash:[5,5],fill:false,tension:0}]},options:{responsive:true,scales:{y:{min:88,max:100,ticks:{callback:v=>v+'%'}}}}});
+}
+
+function renderCreditTrend() {
+  const ctx=document.getElementById('creditTrend')?.getContext('2d');
+  if(!ctx)return;
+  new Chart(ctx,{type:'line',data:{labels:['Oct','Nov','Dec','Jan','Feb','Mar'],datasets:[{label:'Rajesh Kumar',data:[765,770,768,775,778,780],borderColor:'#10b981',tension:0.4,fill:false},{label:'Priya Sharma',data:[800,805,802,808,810,810],borderColor:'#1a56db',tension:0.4,fill:false},{label:'Amit Patel',data:[695,700,705,708,710,710],borderColor:'#f59e0b',tension:0.4,fill:false}]},options:{responsive:true,scales:{y:{min:680,ticks:{callback:v=>v+''}}}}});
+}
+
+function toast(msg) {
+  const t=document.getElementById('toastAdmin');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+function logout() {
+  if(confirm('Logout from admin panel?')) window.location.href='../index.html';
+}
+
+window.onload = () => {
+  document.getElementById('pageDate').textContent = new Date().toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  renderLoanTable(loanData);
+  initCharts();
+};
+</script>
+</body>
+</html>

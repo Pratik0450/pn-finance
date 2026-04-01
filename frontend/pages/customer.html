@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Customer Portal – PN Finance</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --primary:#0f3460;--light:#1a56db;--accent:#e94560;--gold:#f59e0b;
+      --green:#10b981;--bg:#f0f4f8;--card:#fff;--text:#1e293b;--muted:#64748b;
+      --border:#e2e8f0;--font:'DM Sans',sans-serif;--display:'Playfair Display',serif;
+      --grad:linear-gradient(135deg,#0f3460,#1a56db);--grad2:linear-gradient(135deg,#e94560,#f59e0b);
+    }
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;}
+    /* TOPBAR */
+    .topbar{background:var(--primary);padding:0 32px;height:64px;display:flex;align-items:center;justify-content:space-between;}
+    .topbar-logo{display:flex;align-items:center;gap:12px;}
+    .logo-icon{width:36px;height:36px;background:var(--grad2);border-radius:9px;display:flex;align-items:center;justify-content:center;color:white;font-size:16px;font-weight:700;}
+    .logo-name{font-family:var(--display);font-size:18px;font-weight:700;color:white;}
+    .topbar-right{display:flex;align-items:center;gap:14px;}
+    .user-chip{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.1);border-radius:100px;padding:6px 16px 6px 6px;}
+    .user-av{width:30px;height:30px;background:var(--grad2);border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-size:13px;font-weight:700;}
+    .user-name{color:rgba(255,255,255,0.9);font-size:14px;font-weight:500;}
+    .logout-btn{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:rgba(255,255,255,0.8);padding:7px 16px;border-radius:8px;font-size:13px;cursor:pointer;font-family:var(--font);transition:all 0.2s;}
+    .logout-btn:hover{background:var(--accent);border-color:var(--accent);color:white;}
+    /* LAYOUT */
+    .layout{display:flex;min-height:calc(100vh - 64px);}
+    .sidebar{width:240px;background:white;border-right:1px solid var(--border);flex-shrink:0;padding:24px 0;}
+    .sb-item{display:flex;align-items:center;gap:12px;padding:13px 24px;color:var(--muted);font-size:14px;font-weight:500;cursor:pointer;transition:all 0.2s;border-left:3px solid transparent;}
+    .sb-item:hover,.sb-item.active{background:rgba(26,86,219,0.05);color:var(--primary);border-left-color:var(--light);}
+    .sb-item.active{font-weight:600;}
+    .sb-icon{font-size:18px;}
+    .sb-section{padding:16px 24px 6px;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;}
+    .main{flex:1;padding:28px 32px;overflow-y:auto;}
+    /* PAGES */
+    .page{display:none;} .page.active{display:block;}
+    /* WELCOME BANNER */
+    .welcome-banner{background:var(--grad);border-radius:20px;padding:36px;color:white;margin-bottom:24px;position:relative;overflow:hidden;}
+    .welcome-banner::after{content:'₹';position:absolute;right:40px;top:50%;transform:translateY(-50%);font-size:120px;font-weight:900;opacity:0.06;font-family:var(--display);}
+    .wb-tag{font-size:12px;background:rgba(255,255,255,0.15);padding:4px 12px;border-radius:100px;display:inline-block;margin-bottom:12px;}
+    .wb-title{font-family:var(--display);font-size:28px;margin-bottom:8px;}
+    .wb-sub{font-size:14px;opacity:0.7;margin-bottom:20px;}
+    .wb-btn{padding:10px 24px;background:white;color:var(--primary);border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;font-family:var(--font);transition:all 0.2s;}
+    .wb-btn:hover{transform:translateY(-2px);box-shadow:0 4px 14px rgba(0,0,0,0.2);}
+    /* QUICK STATS */
+    .quick-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;}
+    .qs-card{background:white;border-radius:14px;padding:20px;border:1px solid var(--border);transition:all 0.3s;}
+    .qs-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,0.07);}
+    .qs-icon{font-size:28px;margin-bottom:10px;}
+    .qs-val{font-family:var(--display);font-size:24px;font-weight:700;color:var(--text);}
+    .qs-label{font-size:13px;color:var(--muted);margin-top:4px;}
+    /* CARDS */
+    .card{background:white;border-radius:16px;padding:28px;border:1px solid var(--border);margin-bottom:20px;}
+    .card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;}
+    .card-title{font-family:var(--display);font-size:20px;color:var(--primary);}
+    /* LOAN FORM */
+    .loan-form{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+    .form-group{display:flex;flex-direction:column;gap:6px;}
+    .form-group.full{grid-column:1/-1;}
+    .form-group label{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;}
+    .form-group input,.form-group select,.form-group textarea{padding:12px 16px;border:1.5px solid var(--border);border-radius:10px;font-size:15px;font-family:var(--font);outline:none;transition:border-color 0.2s;background:var(--bg);}
+    .form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--light);background:white;}
+    .submit-btn{grid-column:1/-1;padding:14px;background:var(--grad);color:white;border:none;border-radius:10px;font-size:16px;font-weight:600;cursor:pointer;font-family:var(--font);transition:all 0.3s;}
+    .submit-btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(15,52,96,0.3);}
+    /* STATUS CARDS */
+    .status-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+    .status-card{background:var(--bg);border-radius:14px;padding:22px;border:1px solid var(--border);}
+    .sc-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;}
+    .sc-id{font-size:13px;color:var(--muted);}
+    .sc-type{font-family:var(--display);font-size:17px;font-weight:700;color:var(--primary);}
+    .sc-amt{font-family:var(--display);font-size:26px;font-weight:700;color:var(--text);margin-bottom:6px;}
+    .badge{display:inline-block;padding:4px 12px;border-radius:100px;font-size:12px;font-weight:700;}
+    .badge-green{background:rgba(16,185,129,0.1);color:var(--green);}
+    .badge-gold{background:rgba(245,158,11,0.1);color:var(--gold);}
+    .badge-blue{background:rgba(26,86,219,0.1);color:var(--light);}
+    .badge-red{background:rgba(233,69,96,0.1);color:var(--accent);}
+    .sc-progress{height:6px;background:var(--border);border-radius:100px;margin:14px 0 6px;}
+    .sc-fill{height:100%;background:var(--grad);border-radius:100px;}
+    .sc-detail{font-size:13px;color:var(--muted);}
+    .sc-detail strong{color:var(--text);}
+    /* RANGE INPUT */
+    input[type=range]{-webkit-appearance:none;width:100%;height:4px;background:var(--border);border-radius:100px;outline:none;}
+    input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;background:var(--light);border-radius:50%;cursor:pointer;}
+    .range-display{font-size:22px;font-weight:700;color:var(--primary);margin-top:8px;}
+    /* EMI RESULT */
+    .emi-result-box{background:var(--grad);border-radius:16px;padding:28px;color:white;text-align:center;margin-top:24px;}
+    .er-label{font-size:13px;opacity:0.7;text-transform:uppercase;letter-spacing:1px;}
+    .er-val{font-family:var(--display);font-size:52px;font-weight:700;margin:8px 0;}
+    .er-row{display:flex;justify-content:space-around;margin-top:20px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.15);}
+    .er-item{text-align:center;}
+    .er-item-val{font-size:20px;font-weight:700;}
+    .er-item-label{font-size:12px;opacity:0.6;margin-top:4px;}
+    /* DEPOSIT */
+    .deposit-tabs{display:flex;gap:4px;background:var(--bg);border-radius:12px;padding:4px;margin-bottom:24px;}
+    .dep-tab{flex:1;padding:10px;background:transparent;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;font-family:var(--font);color:var(--muted);transition:all 0.2s;}
+    .dep-tab.active{background:white;color:var(--primary);box-shadow:0 2px 8px rgba(0,0,0,0.08);}
+    .dep-pane{display:none;} .dep-pane.active{display:block;}
+    /* FD RATES TABLE */
+    .rates-table{width:100%;border-collapse:collapse;margin-top:16px;}
+    .rates-table th{padding:10px 16px;text-align:left;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;border-bottom:1px solid var(--border);}
+    .rates-table td{padding:12px 16px;font-size:14px;border-bottom:1px solid rgba(226,232,240,0.5);}
+    .rates-table tr:last-child td{border:none;}
+    .highlight-rate{font-weight:700;color:var(--green);font-size:16px;}
+    /* ACCOUNT OVERVIEW */
+    .account-card{background:var(--grad);border-radius:16px;padding:28px;color:white;margin-bottom:20px;position:relative;overflow:hidden;}
+    .account-card::after{content:'PN';position:absolute;right:24px;bottom:16px;font-family:var(--display);font-size:64px;font-weight:900;opacity:0.07;}
+    .ac-label{font-size:12px;opacity:0.6;margin-bottom:6px;letter-spacing:1px;text-transform:uppercase;}
+    .ac-num{font-family:var(--display);font-size:22px;font-weight:700;letter-spacing:3px;margin-bottom:20px;}
+    .ac-balance{font-size:13px;opacity:0.7;}
+    .ac-balance-amt{font-family:var(--display);font-size:40px;font-weight:700;margin-top:6px;}
+    .ac-actions{display:flex;gap:12px;margin-top:24px;}
+    .ac-btn{flex:1;padding:11px;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.2);color:white;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;font-family:var(--font);transition:all 0.2s;}
+    .ac-btn:hover{background:rgba(255,255,255,0.25);}
+    /* TOAST */
+    .toast{position:fixed;bottom:24px;right:24px;background:var(--primary);color:white;padding:14px 22px;border-radius:12px;font-size:14px;font-weight:500;z-index:3000;transform:translateY(80px);opacity:0;transition:all 0.3s;box-shadow:0 8px 24px rgba(0,0,0,0.2);}
+    .toast.show{transform:translateY(0);opacity:1;}
+    /* RESPONSIVE */
+    @media(max-width:768px){.layout{flex-direction:column;}.sidebar{width:100%;border:none;border-bottom:1px solid var(--border);overflow-x:auto;white-space:nowrap;display:flex;padding:8px;}.sb-item{flex-direction:column;gap:4px;padding:10px 16px;font-size:12px;border-left:none;border-bottom:2px solid transparent;}.sb-item.active,.sb-item:hover{border-left:none;border-bottom-color:var(--light);}.sb-section{display:none;}.quick-stats{grid-template-columns:1fr 1fr;}.loan-form{grid-template-columns:1fr;}.main{padding:16px;}}
+  </style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-logo">
+    <div class="logo-icon">₹</div>
+    <div class="logo-name">PN Finance</div>
+  </div>
+  <div class="topbar-right">
+    <div class="user-chip">
+      <div class="user-av">P</div>
+      <div class="user-name">Priya Sharma</div>
+    </div>
+    <button class="logout-btn" onclick="logout()">← Logout</button>
+  </div>
+</div>
+
+<div class="layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sb-section">My Account</div>
+    <div class="sb-item active" onclick="showPage('home',this)"><span class="sb-icon">🏠</span> Home</div>
+    <div class="sb-item" onclick="showPage('account',this)"><span class="sb-icon">💳</span> My Account</div>
+    <div class="sb-section">Loans</div>
+    <div class="sb-item" onclick="showPage('apply',this)"><span class="sb-icon">📝</span> Apply for Loan</div>
+    <div class="sb-item" onclick="showPage('status',this)"><span class="sb-icon">🔍</span> Application Status</div>
+    <div class="sb-section">Finance Tools</div>
+    <div class="sb-item" onclick="showPage('emi',this)"><span class="sb-icon">🧮</span> EMI Calculator</div>
+    <div class="sb-section">Investments</div>
+    <div class="sb-item" onclick="showPage('deposit',this)"><span class="sb-icon">🏦</span> Deposits & FD</div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- HOME -->
+    <div class="page active" id="page-home">
+      <div class="welcome-banner">
+        <div class="wb-tag">👋 Welcome back</div>
+        <div class="wb-title">Hello, Priya! 🌟</div>
+        <div class="wb-sub">Your financial journey continues. What would you like to do today?</div>
+        <button class="wb-btn" onclick="showPage('apply',document.querySelector('.sb-item:nth-child(4)'))">Apply for a New Loan</button>
+      </div>
+      <div class="quick-stats">
+        <div class="qs-card">
+          <div class="qs-icon">💰</div>
+          <div class="qs-val">₹4,80,000</div>
+          <div class="qs-label">Account Balance</div>
+        </div>
+        <div class="qs-card">
+          <div class="qs-icon">📋</div>
+          <div class="qs-val">2</div>
+          <div class="qs-label">Active Loans</div>
+        </div>
+        <div class="qs-card">
+          <div class="qs-icon">📅</div>
+          <div class="qs-val">₹38,250</div>
+          <div class="qs-label">Next EMI Due</div>
+        </div>
+        <div class="qs-card">
+          <div class="qs-icon">📈</div>
+          <div class="qs-val">810</div>
+          <div class="qs-label">CIBIL Score</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Recent Activity</div></div>
+        <table style="width:100%;border-collapse:collapse;">
+          <tr style="font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:700;border-bottom:1px solid var(--border);">
+            <td style="padding:10px 0">Date</td><td>Description</td><td>Amount</td><td>Status</td>
+          </tr>
+          <tr style="border-bottom:1px solid rgba(226,232,240,0.5);">
+            <td style="padding:12px 0;font-size:14px;color:var(--muted)">Mar 15, 2024</td>
+            <td style="font-size:14px">EMI – Home Loan (LN-2024-002)</td>
+            <td style="font-size:14px;color:var(--accent);font-weight:600">-₹38,250</td>
+            <td><span class="badge badge-green">Paid</span></td>
+          </tr>
+          <tr style="border-bottom:1px solid rgba(226,232,240,0.5);">
+            <td style="padding:12px 0;font-size:14px;color:var(--muted)">Mar 10, 2024</td>
+            <td style="font-size:14px">FD Interest Credit</td>
+            <td style="font-size:14px;color:var(--green);font-weight:600">+₹2,833</td>
+            <td><span class="badge badge-green">Credited</span></td>
+          </tr>
+          <tr>
+            <td style="padding:12px 0;font-size:14px;color:var(--muted)">Mar 1, 2024</td>
+            <td style="font-size:14px">Loan Application – Personal Loan</td>
+            <td style="font-size:14px">₹5,00,000</td>
+            <td><span class="badge badge-gold">Under Review</span></td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- MY ACCOUNT -->
+    <div class="page" id="page-account">
+      <div class="account-card">
+        <div class="ac-label">Savings Account</div>
+        <div class="ac-num">PNFB •••• •••• 7823</div>
+        <div class="ac-balance">Available Balance</div>
+        <div class="ac-balance-amt">₹4,80,000</div>
+        <div class="ac-actions">
+          <button class="ac-btn">↑ Transfer</button>
+          <button class="ac-btn">↓ Deposit</button>
+          <button class="ac-btn">📄 Statement</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Account Details</div></div>
+        <table style="width:100%;border-collapse:collapse;">
+          <tr style="border-bottom:1px solid var(--border);"><td style="padding:12px 0;font-size:14px;color:var(--muted)">Account Holder</td><td style="font-size:14px;font-weight:600">Priya Sharma</td></tr>
+          <tr style="border-bottom:1px solid var(--border);"><td style="padding:12px 0;font-size:14px;color:var(--muted)">Account Number</td><td style="font-size:14px;font-weight:600">PNFB0001107823</td></tr>
+          <tr style="border-bottom:1px solid var(--border);"><td style="padding:12px 0;font-size:14px;color:var(--muted)">Account Type</td><td style="font-size:14px;font-weight:600">Savings Account</td></tr>
+          <tr style="border-bottom:1px solid var(--border);"><td style="padding:12px 0;font-size:14px;color:var(--muted)">IFSC Code</td><td style="font-size:14px;font-weight:600">PNFB0000001</td></tr>
+          <tr style="border-bottom:1px solid var(--border);"><td style="padding:12px 0;font-size:14px;color:var(--muted)">CIBIL Score</td><td><span class="badge badge-green">810 – Excellent</span></td></tr>
+          <tr><td style="padding:12px 0;font-size:14px;color:var(--muted)">Member Since</td><td style="font-size:14px;font-weight:600">February 2024</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- APPLY FOR LOAN -->
+    <div class="page" id="page-apply">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Apply for a Loan</div>
+          <span class="badge badge-blue">Instant Decision</span>
+        </div>
+        <form class="loan-form" onsubmit="submitLoan(event)">
+          <div class="form-group">
+            <label>Loan Type</label>
+            <select required>
+              <option value="">Select loan type</option>
+              <option>Personal Loan</option>
+              <option>Home Loan</option>
+              <option>Business Loan</option>
+              <option>Gold Loan</option>
+              <option>Vehicle Loan</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Loan Amount (₹)</label>
+            <input type="number" placeholder="e.g. 500000" required>
+          </div>
+          <div class="form-group">
+            <label>Purpose of Loan</label>
+            <input type="text" placeholder="e.g. Home renovation" required>
+          </div>
+          <div class="form-group">
+            <label>Tenure (Months)</label>
+            <select required>
+              <option>12 months</option><option>24 months</option><option>36 months</option>
+              <option>48 months</option><option selected>60 months</option><option>84 months</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Monthly Income (₹)</label>
+            <input type="number" placeholder="Your monthly income" required>
+          </div>
+          <div class="form-group">
+            <label>Employment Type</label>
+            <select required>
+              <option value="">Select type</option>
+              <option>Salaried</option><option>Self-Employed</option><option>Business Owner</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>PAN Number</label>
+            <input type="text" placeholder="ABCDE1234F" required pattern="[A-Z]{5}[0-9]{4}[A-Z]{1}">
+          </div>
+          <div class="form-group">
+            <label>Aadhaar Number</label>
+            <input type="text" placeholder="12-digit Aadhaar" required>
+          </div>
+          <div class="form-group full">
+            <label>Residential Address</label>
+            <textarea rows="2" placeholder="Complete address with PIN code" required></textarea>
+          </div>
+          <button type="submit" class="submit-btn">Submit Loan Application →</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- APPLICATION STATUS -->
+    <div class="page" id="page-status">
+      <div class="card">
+        <div class="card-header"><div class="card-title">My Loan Applications</div></div>
+        <div class="status-grid">
+          <div class="status-card">
+            <div class="sc-header">
+              <div><div class="sc-id">APP-2024-0902</div><div class="sc-type">Home Loan</div></div>
+              <span class="badge badge-green">Active</span>
+            </div>
+            <div class="sc-amt">₹45,00,000</div>
+            <div class="sc-detail"><strong>EMI:</strong> ₹38,250/month &nbsp;|&nbsp; <strong>Rate:</strong> 8.75% p.a.</div>
+            <div class="sc-progress"><div class="sc-fill" style="width:8%"></div></div>
+            <div class="sc-detail">8% repaid · Disbursed Feb 2024</div>
+          </div>
+          <div class="status-card">
+            <div class="sc-header">
+              <div><div class="sc-id">APP-2024-1047</div><div class="sc-type">Personal Loan</div></div>
+              <span class="badge badge-gold">Under Review</span>
+            </div>
+            <div class="sc-amt">₹5,00,000</div>
+            <div class="sc-detail"><strong>Applied:</strong> Mar 1, 2024 &nbsp;|&nbsp; <strong>Rate:</strong> 10.5% p.a.</div>
+            <div class="sc-progress"><div class="sc-fill" style="width:60%;background:var(--gold)"></div></div>
+            <div class="sc-detail">Credit assessment in progress</div>
+          </div>
+        </div>
+      </div>
+      <!-- Timeline -->
+      <div class="card">
+        <div class="card-header"><div class="card-title">Application Timeline – APP-2024-1047</div></div>
+        <div style="display:flex;flex-direction:column;gap:0;">
+          <div style="display:flex;gap:16px;align-items:flex-start;padding-bottom:20px;position:relative;">
+            <div style="width:36px;height:36px;background:var(--green);border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-size:16px;flex-shrink:0;">✓</div>
+            <div><div style="font-weight:600;margin-bottom:4px;">Application Submitted</div><div style="font-size:13px;color:var(--muted)">Mar 1, 2024 · 10:24 AM</div></div>
+          </div>
+          <div style="display:flex;gap:16px;align-items:flex-start;padding-bottom:20px;">
+            <div style="width:36px;height:36px;background:var(--green);border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-size:16px;flex-shrink:0;">✓</div>
+            <div><div style="font-weight:600;margin-bottom:4px;">Documents Verified</div><div style="font-size:13px;color:var(--muted)">Mar 2, 2024 · 2:15 PM</div></div>
+          </div>
+          <div style="display:flex;gap:16px;align-items:flex-start;padding-bottom:20px;">
+            <div style="width:36px;height:36px;background:var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-size:16px;flex-shrink:0;">⏳</div>
+            <div><div style="font-weight:600;margin-bottom:4px;">Credit Assessment</div><div style="font-size:13px;color:var(--muted)">In Progress – Expected Mar 18, 2024</div></div>
+          </div>
+          <div style="display:flex;gap:16px;align-items:flex-start;padding-bottom:20px;">
+            <div style="width:36px;height:36px;background:var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">⬜</div>
+            <div><div style="font-weight:600;color:var(--muted);margin-bottom:4px;">Loan Sanction</div><div style="font-size:13px;color:var(--muted)">Pending</div></div>
+          </div>
+          <div style="display:flex;gap:16px;align-items:flex-start;">
+            <div style="width:36px;height:36px;background:var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">⬜</div>
+            <div><div style="font-weight:600;color:var(--muted);margin-bottom:4px;">Disbursement</div><div style="font-size:13px;color:var(--muted)">Pending</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EMI CALCULATOR -->
+    <div class="page" id="page-emi">
+      <div class="card">
+        <div class="card-header"><div class="card-title">🧮 EMI Calculator</div></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:40px;">
+          <div style="display:flex;flex-direction:column;gap:28px;">
+            <div class="form-group">
+              <label>Loan Amount</label>
+              <input type="range" id="cLoanAmt" min="10000" max="10000000" step="10000" value="500000" oninput="cCalcEMI()">
+              <div class="range-display">₹<span id="cLoanAmtVal">5,00,000</span></div>
+            </div>
+            <div class="form-group">
+              <label>Interest Rate (% p.a.)</label>
+              <input type="range" id="cRate" min="5" max="30" step="0.1" value="10.5" oninput="cCalcEMI()">
+              <div class="range-display"><span id="cRateVal">10.5</span>%</div>
+            </div>
+            <div class="form-group">
+              <label>Tenure (Months)</label>
+              <input type="range" id="cTenure" min="6" max="360" step="6" value="60" oninput="cCalcEMI()">
+              <div class="range-display"><span id="cTenureVal">60</span> months</div>
+            </div>
+          </div>
+          <div>
+            <div class="emi-result-box">
+              <div class="er-label">Monthly EMI</div>
+              <div class="er-val" id="cEMIVal">₹10,748</div>
+              <div class="er-row">
+                <div class="er-item"><div class="er-item-val" id="cPrincipal">₹5,00,000</div><div class="er-item-label">Principal</div></div>
+                <div class="er-item"><div class="er-item-val" id="cInterest">₹1,44,880</div><div class="er-item-label">Total Interest</div></div>
+                <div class="er-item"><div class="er-item-val" id="cTotal">₹6,44,880</div><div class="er-item-label">Total Payment</div></div>
+              </div>
+            </div>
+            <div style="margin-top:20px;text-align:center;font-size:14px;color:var(--muted);">
+              <button class="submit-btn" onclick="showPage('apply',null)" style="margin-top:16px;">Apply for This Loan →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DEPOSIT & FD -->
+    <div class="page" id="page-deposit">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Deposits & Fixed Deposits</div></div>
+        <div class="deposit-tabs">
+          <button class="dep-tab active" onclick="switchDep('savings',this)">💳 Savings Account</button>
+          <button class="dep-tab" onclick="switchDep('fd',this)">📈 Fixed Deposit</button>
+          <button class="dep-tab" onclick="switchDep('newfd',this)">➕ Open New FD</button>
+        </div>
+
+        <!-- SAVINGS -->
+        <div class="dep-pane active" id="dep-savings">
+          <div class="account-card">
+            <div class="ac-label">Savings Account</div>
+            <div class="ac-num">PNFB •••• •••• 7823</div>
+            <div class="ac-balance">Available Balance</div>
+            <div class="ac-balance-amt">₹4,80,000</div>
+            <div class="ac-actions">
+              <button class="ac-btn" onclick="depAction('Deposit')">↓ Deposit Money</button>
+              <button class="ac-btn" onclick="depAction('Withdraw')">↑ Withdraw</button>
+            </div>
+          </div>
+          <div style="background:var(--bg);border-radius:12px;padding:20px;">
+            <div style="font-weight:700;margin-bottom:12px;color:var(--primary);">Account Features</div>
+            <ul style="display:grid;grid-template-columns:1fr 1fr;gap:10px;list-style:none;">
+              <li style="font-size:14px;color:var(--muted);">✅ 3.5% p.a. interest</li>
+              <li style="font-size:14px;color:var(--muted);">✅ Free NEFT/RTGS/IMPS</li>
+              <li style="font-size:14px;color:var(--muted);">✅ Debit card issued</li>
+              <li style="font-size:14px;color:var(--muted);">✅ 24×7 net banking</li>
+              <li style="font-size:14px;color:var(--muted);">✅ Zero balance option</li>
+              <li style="font-size:14px;color:var(--muted);">✅ Linked to loans</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- FD LIST -->
+        <div class="dep-pane" id="dep-fd">
+          <table class="rates-table">
+            <thead><tr><th>FD ID</th><th>Amount</th><th>Rate</th><th>Tenure</th><th>Maturity Date</th><th>Maturity Amount</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>FD-PRS-001</td><td>₹2,00,000</td><td class="highlight-rate">8.5%</td><td>3 Years</td><td>Feb 2027</td><td>₹2,54,400</td><td><span class="badge badge-green">Active</span></td></tr>
+            </tbody>
+          </table>
+          <div style="margin-top:20px;padding:16px;background:rgba(245,158,11,0.08);border-radius:10px;border:1px solid rgba(245,158,11,0.2);">
+            <div style="font-size:14px;color:var(--gold);font-weight:600;">💡 Tip: Reinvest your FD at maturity to maximize returns through compounding!</div>
+          </div>
+        </div>
+
+        <!-- NEW FD -->
+        <div class="dep-pane" id="dep-newfd">
+          <div style="margin-bottom:20px;background:var(--bg);border-radius:12px;padding:20px;">
+            <div style="font-weight:700;margin-bottom:14px;color:var(--primary);">Current FD Interest Rates</div>
+            <table class="rates-table" style="margin-top:0;">
+              <thead><tr><th>Tenure</th><th>General</th><th>Senior Citizen</th></tr></thead>
+              <tbody>
+                <tr><td>1 Year</td><td class="highlight-rate">7.5%</td><td class="highlight-rate">8.0%</td></tr>
+                <tr><td>2 Years</td><td class="highlight-rate">8.0%</td><td class="highlight-rate">8.5%</td></tr>
+                <tr><td>3 Years</td><td class="highlight-rate">8.5%</td><td class="highlight-rate">9.0%</td></tr>
+                <tr><td>5 Years</td><td class="highlight-rate">8.25%</td><td class="highlight-rate">8.75%</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <form class="loan-form" onsubmit="openFD(event)">
+            <div class="form-group"><label>FD Amount (₹)</label><input type="number" placeholder="Minimum ₹10,000" min="10000" required></div>
+            <div class="form-group"><label>Tenure</label><select required><option>1 Year – 7.5%</option><option>2 Years – 8.0%</option><option selected>3 Years – 8.5%</option><option>5 Years – 8.25%</option></select></div>
+            <div class="form-group"><label>Payout Option</label><select><option>At Maturity</option><option>Monthly</option><option>Quarterly</option></select></div>
+            <div class="form-group"><label>Nominee Name</label><input type="text" placeholder="Nominee full name"></div>
+            <button type="submit" class="submit-btn">Open Fixed Deposit →</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.sb-item').forEach(s=>s.classList.remove('active'));
+  if(el) el.classList.add('active');
+  if(id==='emi') cCalcEMI();
+}
+function switchDep(tab,btn) {
+  document.querySelectorAll('.dep-pane').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.dep-tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('dep-'+tab).classList.add('active');
+  btn.classList.add('active');
+}
+function cCalcEMI() {
+  const P=parseFloat(document.getElementById('cLoanAmt').value);
+  const r=parseFloat(document.getElementById('cRate').value)/1200;
+  const n=parseFloat(document.getElementById('cTenure').value);
+  document.getElementById('cLoanAmtVal').textContent=Math.round(P).toLocaleString('en-IN');
+  document.getElementById('cRateVal').textContent=(r*1200).toFixed(1);
+  document.getElementById('cTenureVal').textContent=n;
+  const emi=P*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1);
+  const total=emi*n,interest=total-P;
+  const f=v=>'₹'+Math.round(v).toLocaleString('en-IN');
+  document.getElementById('cEMIVal').textContent=f(emi);
+  document.getElementById('cPrincipal').textContent=f(P);
+  document.getElementById('cInterest').textContent=f(interest);
+  document.getElementById('cTotal').textContent=f(total);
+}
+function submitLoan(e) {
+  e.preventDefault();
+  toast('🎉 Loan application submitted! Reference: APP-2024-'+Math.floor(1000+Math.random()*9000));
+  e.target.reset();
+}
+function openFD(e) {
+  e.preventDefault();
+  toast('✅ Fixed Deposit opened successfully! You will receive confirmation shortly.');
+  e.target.reset();
+}
+function depAction(type) {
+  const amt=prompt('Enter amount to '+type+' (₹):');
+  if(amt && !isNaN(amt) && amt>0) toast('✅ '+type+' of ₹'+parseFloat(amt).toLocaleString('en-IN')+' processed successfully!');
+}
+function toast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3500);
+}
+function logout() { window.location.href='../index.html'; }
+window.onload=cCalcEMI;
+</script>
+</body>
+</html>
